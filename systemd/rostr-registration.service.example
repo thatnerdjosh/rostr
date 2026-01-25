@@ -1,0 +1,52 @@
+# rostr Registration API systemd service
+#
+# Installation:
+#   1. Copy this file to ~/.config/systemd/user/rostr-registration.service
+#   2. Edit the file to update paths and environment variables
+#   3. Enable and start:
+#      systemctl --user enable rostr-registration
+#      systemctl --user start rostr-registration
+#
+# Logs:
+#   journalctl --user -u rostr-registration -f
+#
+# Note: This service is designed to run on a private network only.
+# Do NOT expose port 8888 to the public internet.
+
+[Unit]
+Description=rostr Registration API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.rostr
+
+# Update these paths to match your installation
+ExecStart=%h/.rostr/venv/bin/python -m rostr.api.registration
+
+# Environment variables (REQUIRED)
+# Option 1: Set directly here (less secure)
+# Environment=ROSTR_REGISTRATION_TOKEN=your-secure-token
+
+# Option 2: Use an environment file (more secure)
+# Create ~/.config/rostr/env with your secrets
+# EnvironmentFile=%h/.config/rostr/env
+
+# Allowed groups for registration
+Environment=ROSTR_ALLOWED_GROUPS=production,staging
+
+# rostr command path
+Environment=ROSTR_CMD=%h/.rostr/venv/bin/rostr
+
+# rostr home directory
+Environment=ROSTR_HOME=%h/.rostr
+
+Restart=on-failure
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

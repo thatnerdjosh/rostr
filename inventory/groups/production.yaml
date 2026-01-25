@@ -1,0 +1,41 @@
+group:
+  name: Production
+  code: production
+  description: Production servers
+servers:
+- hostname: web-prod-01
+  ip: 203.0.113.10
+  os: ubuntu-24.04
+  tags:
+  - production
+  - webserver
+  notes: Primary web server
+  created_at: '2026-01-01'
+  active: true
+- hostname: web-prod-02
+  ip: 203.0.113.11
+  os: ubuntu-24.04
+  tags:
+  - production
+  - webserver
+  notes: Secondary web server
+  created_at: '2026-01-01'
+  active: true
+- hostname: db-prod-01
+  ip: 203.0.113.20
+  os: ubuntu-24.04
+  tags:
+  - production
+  - database
+  notes: Primary database server
+  created_at: '2026-01-01'
+  active: true
+- hostname: cache-prod-01
+  ip: 203.0.113.30
+  os: ubuntu-24.04
+  tags:
+  - production
+  - cache
+  notes: Redis cache server
+  created_at: '2026-01-01'
+  active: true

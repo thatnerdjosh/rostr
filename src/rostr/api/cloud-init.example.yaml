@@ -1,0 +1,62 @@
+#cloud-config
+# Example cloud-init configuration for automatic server registration
+#
+# This template registers new servers with rostr via the webhook endpoint.
+# Customize the webhook URL, token, group, and tags for your environment.
+
+# System configuration
+hostname: ${hostname}
+fqdn: ${hostname}.example.com
+manage_etc_hosts: true
+
+# User setup (optional - adjust to your needs)
+users:
+  - name: admin
+    groups: sudo
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... your-key-here
+
+# Package updates
+package_update: true
+package_upgrade: true
+
+# Install useful packages (optional)
+packages:
+  - curl
+  - jq
+  - htop
+
+# Server registration
+runcmd:
+  # Wait for network to be fully available
+  - sleep 10
+
+  # Get server information
+  - |
+    HOSTNAME=$(hostname)
+    IP=$(hostname -I | awk '{print $1}')
+    OS="ubuntu-24.04"
+
+    # Register with rostr
+    # Replace with your actual webhook URL and token
+    curl -X POST \
+      -H "Content-Type: application/json" \
+      -H "X-Registration-Token: YOUR_TOKEN_HERE" \
+      -d "{
+        \"hostname\": \"$HOSTNAME\",
+        \"ip\": \"$IP\",
+        \"group\": \"production\",
+        \"os\": \"$OS\",
+        \"tags\": [\"webserver\"],
+        \"notes\": \"Auto-registered via cloud-init\"
+      }" \
+      https://your-webhook-url/webhook/server-register \
+      || echo "Registration failed, but continuing..."
+
+# Final message
+final_message: |
+  Server provisioning complete.
+  Hostname: ${hostname}
+  Uptime: $UPTIME

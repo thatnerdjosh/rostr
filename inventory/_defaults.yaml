@@ -1,0 +1,8 @@
+# Default values for server entries
+# These can be overridden per-server in group files
+
+defaults:
+  ssh_user: admin
+  ssh_port: 22
+  os: ubuntu-22.04
+  active: true

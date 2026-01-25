@@ -1,0 +1,21 @@
+group:
+  name: Legacy
+  code: legacy
+  description: Decommissioned legacy servers
+servers:
+- hostname: old-server-01
+  ip: 192.0.2.100
+  os: ubuntu-20.04
+  tags:
+  - legacy
+  notes: Decommissioned 2025-12
+  created_at: '2024-01-15'
+  active: false
+- hostname: old-server-02
+  ip: 192.0.2.101
+  os: debian-11
+  tags:
+  - legacy
+  notes: Decommissioned 2025-12
+  created_at: '2024-02-20'
+  active: false

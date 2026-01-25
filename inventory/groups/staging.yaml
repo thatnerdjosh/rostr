@@ -1,0 +1,23 @@
+group:
+  name: Staging
+  code: staging
+  description: Staging environment
+servers:
+- hostname: web-staging-01
+  ip: 198.51.100.10
+  os: ubuntu-24.04
+  tags:
+  - staging
+  - webserver
+  notes: Staging web server
+  created_at: '2026-01-01'
+  active: true
+- hostname: db-staging-01
+  ip: 198.51.100.20
+  os: ubuntu-24.04
+  tags:
+  - staging
+  - database
+  notes: Staging database
+  created_at: '2026-01-01'
+  active: true

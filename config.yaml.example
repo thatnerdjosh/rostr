@@ -1,0 +1,41 @@
+# rostr configuration
+# Copy this file to ~/.rostr/config.yaml and customize
+# See docs/CONFIGURATION.md for all options
+
+defaults:
+  ssh_user: admin
+  ssh_port: 22
+  os: ubuntu-22.04
+
+integrations:
+  # Uptime Kuma monitoring integration (optional)
+  # See docs/UPTIME-KUMA.md for setup instructions
+  uptime_kuma:
+    enabled: false
+    ssh_host: your-monitoring-server
+    docker_cmd: docker
+    db_user: kuma
+    # IMPORTANT: Set ROSTR_UPTIMEKUMA_DB_PASS environment variable
+    # Do NOT put the password in this file
+    db_name: uptimekuma
+    # Optional: set this to the hostname of your monitoring server
+    # for automatic local/remote detection
+    local_hostname: null
+    monitor_defaults:
+      type: ping
+      interval: 60
+      maxretries: 5
+      retry_interval: 60
+      timeout: 10
+      ping_count: 3
+
+  # Git auto-sync (optional)
+  # Automatically commits and pushes inventory changes
+  git_sync:
+    enabled: false
+
+paths:
+  inventory: ~/.rostr/inventory
+  generated: ~/.rostr/generated
+  backups: ~/.rostr/backups
+  logs: ~/.rostr/logs
