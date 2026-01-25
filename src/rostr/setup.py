@@ -673,13 +673,13 @@ users:
 
 runcmd:
   # 1. SSH Hardening
-  - "sed -i 's/^#\\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config"
-  - "sed -i 's/^#\\?PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config"
-  - "sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config"
-  - "sed -i 's/^#\\?StrictModes.*/StrictModes yes/' /etc/ssh/sshd_config"
-  - "sed -i 's/^#\\?MaxAuthTries.*/MaxAuthTries 6/' /etc/ssh/sshd_config"
-  - "sed -i 's/^#\\?MaxSessions.*/MaxSessions 10/' /etc/ssh/sshd_config"
-  - "sed -i 's/^#\\?LoginGraceTime.*/LoginGraceTime 2m/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?StrictModes.*/StrictModes yes/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?MaxAuthTries.*/MaxAuthTries 6/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?MaxSessions.*/MaxSessions 10/' /etc/ssh/sshd_config"
+  - "sed -i 's/^#\\\\?LoginGraceTime.*/LoginGraceTime 2m/' /etc/ssh/sshd_config"
   - systemctl restart sshd
 
   # 2. Disable "Needrestart" prompts
@@ -711,8 +711,8 @@ runcmd:
     sysctl -w vm.dirty_background_ratio=5
 
   # 5. Disk Optimization
-  - "sed -i 's/\\(defaults\\)/\\1,noatime/' /etc/fstab"
-  - "sed -i 's/\\(errors=remount-ro\\)/\\1,noatime/' /etc/fstab"
+  - "sed -i 's/\\\\(defaults\\\\)/\\\\1,noatime/' /etc/fstab"
+  - "sed -i 's/\\\\(errors=remount-ro\\\\)/\\\\1,noatime/' /etc/fstab"
 
   # 6. Weekly Maintenance Reboot (4 AM Sunday)
   - (crontab -l 2>/dev/null; echo "0 4 * * sun /sbin/shutdown -r now") | crontab -
