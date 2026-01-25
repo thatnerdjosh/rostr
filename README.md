@@ -29,16 +29,28 @@ rostr is a lightweight, CLI-first server inventory system that uses YAML files a
 ## Quick Start
 
 ```bash
-# Install via pipx (recommended)
+# One-line install (recommended)
+curl -fsSL https://raw.githubusercontent.com/wnstify/rostr/main/install.sh | bash
+```
+
+<details>
+<summary>Alternative installation methods</summary>
+
+```bash
+# Install via pipx
 pipx install git+https://github.com/wnstify/rostr.git
 
-# Or clone and install
+# Or clone and install manually
 git clone https://github.com/wnstify/rostr.git ~/.rostr
 cd ~/.rostr
 python -m venv venv
 source venv/bin/activate
 pip install -e .
+```
 
+</details>
+
+```bash
 # Initialize rostr
 rostr init
 

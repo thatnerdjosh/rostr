@@ -1,12 +1,12 @@
 #!/bin/bash
 # rostr installer - one-line installation script
-# Usage: curl -fsSL https://raw.githubusercontent.com/wnstify/rostr/dev/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/wnstify/rostr/main/install.sh | bash
 
 set -e
 
 REPO_URL="https://github.com/wnstify/rostr.git"
 INSTALL_DIR="$HOME/.rostr"
-BRANCH="dev"
+BRANCH="main"
 
 # Colors
 RED='\033[0;31m'
