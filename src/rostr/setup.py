@@ -187,24 +187,56 @@ def save_config(config: dict):
         yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
 
+def read_uptime_kuma_env(install_dir: str) -> dict:
+    """Read Uptime Kuma configuration from its .env file."""
+    env_file = Path(install_dir) / ".env"
+    result = {
+        "db_name": "uptimekuma",
+        "db_user": "uptimekuma",
+    }
+
+    if not env_file.exists():
+        return result
+
+    try:
+        content = env_file.read_text()
+        for line in content.splitlines():
+            if line.startswith("UPTIME_KUMA_DB_NAME="):
+                result["db_name"] = line.split("=", 1)[1].strip()
+            elif line.startswith("UPTIME_KUMA_DB_USERNAME="):
+                result["db_user"] = line.split("=", 1)[1].strip()
+    except Exception:
+        pass
+
+    return result
+
+
 def update_config_for_monitoring(port: int = 3008, install_dir: str = None):
     """Update config.yaml to enable monitoring integration."""
     config = load_config()
+
+    if install_dir is None:
+        install_dir = str(Path.home() / "uptime-kuma")
+
+    # Read actual values from Uptime Kuma .env file
+    uk_env = read_uptime_kuma_env(install_dir)
 
     if "integrations" not in config:
         config["integrations"] = {}
 
     config["integrations"]["uptime_kuma"] = {
         "enabled": True,
-        "db_name": "uptime_kuma",
-        "port": port,
+        "ssh_host": "localhost",
+        "docker_cmd": str(Path.home() / "bin" / "docker"),
+        "db_user": uk_env["db_user"],
+        "db_name": uk_env["db_name"],
     }
 
     if "monitoring" not in config:
         config["monitoring"] = {}
 
     config["monitoring"]["installed"] = True
-    config["monitoring"]["install_dir"] = install_dir or str(Path.home() / "uptime-kuma")
+    config["monitoring"]["install_dir"] = install_dir
     config["monitoring"]["port"] = port
 
     save_config(config)
