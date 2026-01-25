@@ -989,6 +989,26 @@ def run_registration_test(webhook_url: str, token: str, group: str):
         console.print("  journalctl --user -u rostr-registration -f")
 
 
+def ensure_flask_installed():
+    """Ensure Flask is installed before proceeding with automation setup."""
+    try:
+        import flask  # noqa: F401
+        return True
+    except ImportError:
+        console.print("[dim]Installing Flask dependency...[/dim]")
+        result = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "flask>=3.0"],
+            capture_output=True,
+            text=True
+        )
+        if result.returncode != 0:
+            console.print(f"[red]Failed to install Flask: {result.stderr}[/red]")
+            console.print("Please install manually: pip install flask")
+            return False
+        console.print("[green]✓ Flask installed[/green]")
+        return True
+
+
 @setup.command("automation")
 def automation():
     """Set up n8n webhook automation for cloud-init server registration.
@@ -997,6 +1017,10 @@ def automation():
     via cloud-init. The registration API receives requests from n8n
     webhooks and adds servers to your inventory.
     """
+    # Ensure Flask is installed BEFORE any user input
+    if not ensure_flask_installed():
+        sys.exit(1)
+
     console.print()
     console.print(Panel.fit(
         "[bold]Cloud-Init Automation Setup[/bold]\n\n"

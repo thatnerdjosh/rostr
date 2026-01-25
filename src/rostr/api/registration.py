@@ -24,25 +24,30 @@ from pathlib import Path
 try:
     from flask import Flask, request, jsonify
 except ImportError:
-    print("Flask is not installed. Installing automatically...")
-    import subprocess
-    result = subprocess.run(
-        [sys.executable, "-m", "pip", "install", "flask>=3.0"],
-        capture_output=True,
-        text=True
-    )
-    if result.returncode != 0:
-        print(f"Failed to install Flask: {result.stderr}")
+    # Only auto-install when running as main script, not when imported
+    if __name__ == "__main__":
+        print("Flask is not installed. Installing automatically...")
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "flask>=3.0"],
+            capture_output=True,
+            text=True
+        )
+        if result.returncode != 0:
+            print(f"Failed to install Flask: {result.stderr}")
+            print("")
+            print("Please install manually with:")
+            print("  pip install rostr[api]")
+            print("  # or")
+            print("  pip install flask")
+            sys.exit(1)
+        print("Flask installed successfully. Restarting...")
         print("")
-        print("Please install manually with:")
-        print("  pip install rostr[api]")
-        print("  # or")
-        print("  pip install flask")
-        sys.exit(1)
-    print("Flask installed successfully. Restarting...")
-    print("")
-    # Re-exec the script with the same arguments
-    os.execv(sys.executable, [sys.executable] + sys.argv)
+        # Re-exec the script with the same arguments
+        os.execv(sys.executable, [sys.executable] + sys.argv)
+    else:
+        # When imported as module, raise the error so caller can handle it
+        raise ImportError("Flask is not installed. Run 'pip install flask' first.")
 
 app = Flask(__name__)
 
