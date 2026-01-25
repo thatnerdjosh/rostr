@@ -79,17 +79,27 @@ chmod 700 ~/.rostr/logs
 
 ## Registration API Security
 
-### Private Network Only
+### Network Access
 
-The registration API should only be accessible on a private network:
+The registration API listens on port 8888. Configure access based on your network setup:
+
+**Option 1: Private Network (Recommended)**
+
+If your rostr server and n8n are on the same private network, no firewall changes needed.
+
+**Option 2: Public Server with Firewall**
+
+If your rostr server is public, whitelist only your n8n server's IP:
 
 ```bash
-# Bind to private interface
-python -m rostr.api.registration
-# Listens on 0.0.0.0:8888
+# UFW - allow only n8n server
+sudo ufw allow from <n8n-server-ip> to any port 8888
+
+# iptables
+sudo iptables -A INPUT -p tcp -s <n8n-server-ip> --dport 8888 -j ACCEPT
 ```
 
-Never expose port 8888 to the public internet. Use a webhook service as a bridge.
+**Never expose port 8888 to the entire internet.** Always restrict to your n8n server's IP address.
 
 ### Authentication
 

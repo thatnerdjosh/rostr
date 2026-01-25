@@ -18,6 +18,26 @@ New Server (cloud-init)
                                                     Uptime Kuma (optional)
 ```
 
+## Network Requirements
+
+**If your rostr server and n8n are on the same private network:**
+- No additional configuration needed
+- n8n can reach the Registration API directly on port 8888
+
+**If your rostr server is NOT on a private network with n8n:**
+- Open port 8888 on your rostr server's firewall
+- Whitelist only your n8n server's IP address for security
+
+```bash
+# UFW example - allow only n8n server to reach port 8888
+sudo ufw allow from <n8n-server-ip> to any port 8888
+
+# iptables example
+sudo iptables -A INPUT -p tcp -s <n8n-server-ip> --dport 8888 -j ACCEPT
+```
+
+**Never expose port 8888 to the entire internet** - always restrict to your n8n server's IP.
+
 ## Quick Setup with `rostr setup automation`
 
 The easiest way to set up cloud-init automation:
