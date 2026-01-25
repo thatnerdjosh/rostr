@@ -1,6 +1,12 @@
-# rostr
+<p align="center">
+  <img src="assets/logo.png" alt="rostr logo" width="128" height="128">
+</p>
 
-> CLI-first server inventory management with YAML as the single source of truth
+<h1 align="center">rostr</h1>
+
+<p align="center">
+  <strong>CLI-first server inventory management with YAML as the single source of truth</strong>
+</p>
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
