@@ -875,9 +875,10 @@ def automation():
     console.print("Setting up registration API service...")
     setup_registration_service(token, groups, api_port)
 
-    # Start the service
+    # Start/restart the service
     console.print("Starting service...")
-    subprocess.run(["systemctl", "--user", "start", "rostr-registration"], check=True)
+    subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
+    subprocess.run(["systemctl", "--user", "restart", "rostr-registration"], check=True)
     subprocess.run(["systemctl", "--user", "enable", "rostr-registration"], check=True)
     console.print("[green]✓ Service started and enabled[/green]")
 
