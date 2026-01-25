@@ -37,6 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Git auto-sync for inventory changes (optional)
   - Registration API for cloud-init automation
 
+- **Setup Wizards**
+  - `rostr setup monitoring` - One-command Uptime Kuma + rootless Docker installation
+  - `rostr setup automation` - Configure cloud-init registration with n8n
+  - Auto-generated n8n workflow JSON (importable)
+  - Auto-generated cloud-init templates per group
+  - Secure token generation (64-character hex)
+  - SSH key detection or ed25519 key generation
+
 - **User Experience**
   - Catppuccin Macchiato theme for terminal output
   - Global `--dry-run` flag for all commands

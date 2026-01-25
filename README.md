@@ -217,10 +217,16 @@ See [docs/CLOUD-INIT.md](docs/CLOUD-INIT.md) for details.
 
 ## Documentation
 
-- [Installation](docs/INSTALLATION.md)
-- [Configuration](docs/CONFIGURATION.md)
-- [Usage Reference](USAGE.md)
-- [Security](docs/SECURITY.md)
+- [Installation](docs/INSTALLATION.md) - Setup methods, dependencies, shell completions
+- [Configuration](docs/CONFIGURATION.md) - All config options and environment variables
+- [Usage Reference](USAGE.md) - Complete command reference with examples
+- [Security](docs/SECURITY.md) - Best practices, secrets management, audit checklist
+
+### Optional Features
+
+- [Uptime Kuma Integration](docs/UPTIME-KUMA.md) - Server monitoring setup
+- [Cloud-Init Automation](docs/CLOUD-INIT.md) - Auto-registration on boot
+- [Rootless Docker](docs/ROOTLESS-DOCKER.md) - Secure Docker setup
 
 ## Requirements
 

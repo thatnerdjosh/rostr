@@ -287,12 +287,16 @@ rostr setup automation-restart      # Restart registration API
 ```
 
 The automation setup configures:
-- Registration API as a systemd user service
-- Token-based authentication
-- Cloud-init templates for each group
-- SSH key configuration for new servers
+- Registration API as a systemd user service (port 8888)
+- Token-based authentication (64-character secure token)
+- Cloud-init templates for each group (`~/.rostr/generated/cloud-init/`)
+- n8n workflow template ready to import (`~/.rostr/generated/n8n/`)
+- SSH key configuration (uses existing ed25519 key or generates new one)
 
-After setup, new servers can self-register by including the generated cloud-init template.
+After setup:
+1. Import the n8n workflow JSON and configure the credential
+2. Use the cloud-init template for your target group when provisioning new servers
+3. New servers automatically register themselves on boot
 
 ## Environment Variables
 

@@ -2,6 +2,8 @@
 
 This guide explains how to set up a webhook service to receive registration requests from cloud-init and forward them to the rostr registration API.
 
+> **Tip:** For automatic setup, run `rostr setup automation`. It generates an importable n8n workflow JSON file and cloud-init templates with everything pre-configured.
+
 ## Overview
 
 ```
