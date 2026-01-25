@@ -481,8 +481,9 @@ def setup_registration_service(token: str, allowed_groups: list[str], port: int)
     from rostr.api import registration
     api_path = Path(registration.__file__)
 
-    # Get rostr home
+    # Get rostr home and command path
     rostr_home = os.environ.get("ROSTR_HOME", str(Path.home() / ".rostr"))
+    rostr_cmd = Path(sys.executable).parent / "rostr"
 
     service_content = f"""[Unit]
 Description=rostr Registration API
@@ -493,6 +494,7 @@ Type=simple
 Environment="ROSTR_REGISTRATION_TOKEN={token}"
 Environment="ROSTR_ALLOWED_GROUPS={','.join(allowed_groups)}"
 Environment="ROSTR_HOME={rostr_home}"
+Environment="ROSTR_CMD={rostr_cmd}"
 ExecStart={sys.executable} {api_path}
 Restart=on-failure
 RestartSec=5
