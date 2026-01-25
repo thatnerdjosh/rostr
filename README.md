@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="rostr logo" width="128" height="128">
+  <img src="assets/logo.png" alt="rostr logo" width="180" height="180">
 </p>
 
 <h1 align="center">rostr</h1>
