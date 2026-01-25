@@ -1172,12 +1172,12 @@ def add(ctx, csv_file, hostname, ip, group, os_val, tags, notes):
 
     if check_duplicate_hostname(hostname):
         console.print(f"[error]Error: Hostname '{hostname}' already exists.[/error]")
-        return
+        raise SystemExit(1)
 
     dup_host = check_duplicate_ip(ip)
     if dup_host:
         console.print(f"[error]Error: IP '{ip}' already used by '{dup_host}'.[/error]")
-        return
+        raise SystemExit(1)
 
     console.print("[success]✓[/success] IP is unique")
     console.print("[success]✓[/success] Hostname is unique")
