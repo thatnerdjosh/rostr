@@ -762,6 +762,137 @@ def save_cloud_init_templates(webhook_url: str, token: str, groups: list[str],
     return saved_files
 
 
+def generate_n8n_workflow(
+    allowed_groups: list[str],
+    registration_api_url: str,
+    default_os: str = "ubuntu-24.04",
+    default_tags: list[str] = None,
+    default_notes: str = ""
+) -> dict:
+    """Generate n8n workflow JSON for server registration.
+
+    The workflow has 3 nodes:
+    1. Webhook - receives POST requests with X-Registration-Token header auth
+    2. Validate Payload - JavaScript code validates required fields and allowed groups
+    3. HTTP Request - forwards validated payload to rostr registration API
+    """
+    # Build the JavaScript validation code with user's groups
+    groups_js = json.dumps(allowed_groups)
+    default_tags_js = json.dumps(default_tags or [])
+
+    validate_code = f'''const payload = $input.first().json.body;
+
+// Validate required fields
+const required = ['hostname', 'ip', 'group'];
+for (const field of required) {{
+  if (!payload[field]) {{
+    throw new Error(`Missing required field: ${{field}}`);
+  }}
+}}
+
+// Validate group is allowed
+const allowedGroups = {groups_js};
+if (!allowedGroups.includes(payload.group)) {{
+  throw new Error(`Invalid group: ${{payload.group}}. Allowed: ${{allowedGroups.join(', ')}}`);
+}}
+
+return [{{json: {{
+  hostname: payload.hostname,
+  ip: payload.ip,
+  group: payload.group,
+  os: payload.os || '{default_os}',
+  tags: payload.tags || {default_tags_js},
+  notes: payload.notes || '{default_notes}'
+}}}}];'''
+
+    workflow = {
+        "name": "rostr Server Registration",
+        "nodes": [
+            {
+                "parameters": {
+                    "httpMethod": "POST",
+                    "path": "server-register",
+                    "authentication": "headerAuth",
+                    "responseMode": "lastNode",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.webhook",
+                "typeVersion": 2.1,
+                "position": [0, 0],
+                "id": "webhook-node",
+                "name": "Webhook",
+                "webhookId": "",
+                "credentials": {
+                    "httpHeaderAuth": {
+                        "id": "",
+                        "name": "rostr Registration Token"
+                    }
+                }
+            },
+            {
+                "parameters": {
+                    "jsCode": validate_code
+                },
+                "type": "n8n-nodes-base.code",
+                "typeVersion": 2,
+                "position": [220, 0],
+                "id": "validate-node",
+                "name": "Validate Payload"
+            },
+            {
+                "parameters": {
+                    "method": "POST",
+                    "url": registration_api_url,
+                    "authentication": "genericCredentialType",
+                    "genericAuthType": "httpHeaderAuth",
+                    "sendBody": True,
+                    "specifyBody": "json",
+                    "jsonBody": "={{ $json }}",
+                    "options": {}
+                },
+                "type": "n8n-nodes-base.httpRequest",
+                "typeVersion": 4.3,
+                "position": [440, 0],
+                "id": "register-node",
+                "name": "Register Server",
+                "credentials": {
+                    "httpHeaderAuth": {
+                        "id": "",
+                        "name": "rostr Registration Token"
+                    }
+                }
+            }
+        ],
+        "connections": {
+            "Webhook": {
+                "main": [[{"node": "Validate Payload", "type": "main", "index": 0}]]
+            },
+            "Validate Payload": {
+                "main": [[{"node": "Register Server", "type": "main", "index": 0}]]
+            }
+        },
+        "active": False,
+        "settings": {
+            "executionOrder": "v1"
+        }
+    }
+
+    return workflow
+
+
+def save_n8n_workflow(workflow: dict) -> Path:
+    """Save n8n workflow JSON to generated directory."""
+    from rostr.cli import GENERATED_DIR
+
+    output_dir = Path(GENERATED_DIR) / "n8n"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    workflow_file = output_dir / "server-registration-workflow.json"
+    workflow_file.write_text(json.dumps(workflow, indent=2))
+
+    return workflow_file
+
+
 def run_registration_test(webhook_url: str, token: str, group: str):
     """Run a test registration through the webhook."""
     import time
@@ -998,9 +1129,35 @@ def automation():
         console.print(f"    {f}")
     console.print()
 
+    # Generate n8n workflow template
+    console.print()
+    console.print("[bold]n8n Workflow Template[/bold]")
+    console.print()
+
+    registration_api_url = f"http://{this_ip}:{api_port}/register"
+    n8n_workflow = generate_n8n_workflow(
+        allowed_groups=groups,
+        registration_api_url=registration_api_url,
+        default_os=config.get("defaults", {}).get("os", "ubuntu-24.04")
+    )
+
+    workflow_file = save_n8n_workflow(n8n_workflow)
+    console.print(f"[green]✓ Generated n8n workflow:[/green]")
+    console.print(f"    {workflow_file}")
+    console.print()
+    console.print("[bold]To set up n8n:[/bold]")
+    console.print("  1. Import the workflow JSON file into n8n")
+    console.print("  2. Create a 'Header Auth' credential named 'rostr Registration Token'")
+    console.print(f"     - Header Name: [cyan]X-Registration-Token[/cyan]")
+    console.print(f"     - Header Value: [cyan]{token}[/cyan]")
+    console.print("  3. Link the credential to both Webhook and HTTP Request nodes")
+    console.print("  4. Activate the workflow")
+    console.print()
+
     console.print()
     console.print("[bold]Quick Reference:[/bold]")
-    console.print(f"  Templates dir: [cyan]~/.rostr/generated/cloud-init/[/cyan]")
+    console.print(f"  Cloud-init templates: [cyan]~/.rostr/generated/cloud-init/[/cyan]")
+    console.print(f"  n8n workflow: [cyan]~/.rostr/generated/n8n/server-registration-workflow.json[/cyan]")
     console.print(f"  Webhook URL: [cyan]{webhook_url}[/cyan]")
     console.print(f"  Groups: [cyan]{', '.join(groups)}[/cyan]")
     console.print(f"  SSH user: [cyan]{cloud_username}[/cyan]")
