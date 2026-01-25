@@ -485,16 +485,31 @@ def setup_registration_service(token: str, allowed_groups: list[str], port: int)
     rostr_home = os.environ.get("ROSTR_HOME", str(Path.home() / ".rostr"))
     rostr_cmd = Path(sys.executable).parent / "rostr"
 
+    # Check if Uptime Kuma integration is enabled
+    config = load_config()
+    uk_enabled = config.get("integrations", {}).get("uptime_kuma", {}).get("enabled", False)
+    uk_db_pass = os.environ.get("ROSTR_UPTIMEKUMA_DB_PASS", "")
+
+    # Build environment variables
+    env_vars = [
+        f'Environment="ROSTR_REGISTRATION_TOKEN={token}"',
+        f'Environment="ROSTR_ALLOWED_GROUPS={",".join(allowed_groups)}"',
+        f'Environment="ROSTR_HOME={rostr_home}"',
+        f'Environment="ROSTR_CMD={rostr_cmd}"',
+    ]
+
+    # Add Uptime Kuma DB password if integration is enabled
+    if uk_enabled and uk_db_pass:
+        env_vars.append(f'Environment="ROSTR_UPTIMEKUMA_DB_PASS={uk_db_pass}"')
+        console.print("[dim]Uptime Kuma integration detected - monitors will be auto-created[/dim]")
+
     service_content = f"""[Unit]
 Description=rostr Registration API
 After=network.target
 
 [Service]
 Type=simple
-Environment="ROSTR_REGISTRATION_TOKEN={token}"
-Environment="ROSTR_ALLOWED_GROUPS={','.join(allowed_groups)}"
-Environment="ROSTR_HOME={rostr_home}"
-Environment="ROSTR_CMD={rostr_cmd}"
+{chr(10).join(env_vars)}
 ExecStart={sys.executable} {api_path}
 Restart=on-failure
 RestartSec=5
