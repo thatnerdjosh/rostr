@@ -20,13 +20,22 @@ New Server (cloud-init)
 
 ## Network Requirements
 
-**If your rostr server and n8n are on the same private network:**
-- No additional configuration needed
+> **IMPORTANT: Read this section carefully based on your network setup.**
+
+### Same Private Network (Recommended)
+
+If your rostr server and n8n server are on the **same private network**:
+- No additional firewall configuration needed
 - n8n can reach the Registration API directly on port 8888
 
-**If your rostr server is NOT on a private network with n8n:**
-- Open port 8888 on your rostr server's firewall
-- Whitelist only your n8n server's IP address for security
+### Different Networks / Public Server
+
+> **WARNING:** If your rostr server is NOT on a private network with n8n, you MUST configure your firewall properly.
+
+If your rostr server is on a **public network** or **different network** than n8n:
+
+1. **Open port 8888** on your rostr server's firewall
+2. **Whitelist ONLY your n8n server's IP address**
 
 ```bash
 # UFW example - allow only n8n server to reach port 8888
@@ -36,7 +45,7 @@ sudo ufw allow from <n8n-server-ip> to any port 8888
 sudo iptables -A INPUT -p tcp -s <n8n-server-ip> --dport 8888 -j ACCEPT
 ```
 
-**Never expose port 8888 to the entire internet** - always restrict to your n8n server's IP.
+> **NEVER expose port 8888 to the entire internet.** Always restrict access to your n8n server's IP address only. Exposing this port publicly could allow unauthorized server registrations.
 
 ## Quick Setup with `rostr setup automation`
 

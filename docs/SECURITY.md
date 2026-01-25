@@ -81,7 +81,7 @@ chmod 700 ~/.rostr/logs
 
 ### Network Access
 
-The registration API listens on port 8888. Configure access based on your network setup:
+> **IMPORTANT:** The registration API listens on port 8888. Proper firewall configuration is critical.
 
 **Option 1: Private Network (Recommended)**
 
@@ -89,7 +89,7 @@ If your rostr server and n8n are on the same private network, no firewall change
 
 **Option 2: Public Server with Firewall**
 
-If your rostr server is public, whitelist only your n8n server's IP:
+> **WARNING:** If your rostr server is on a public network, you MUST whitelist your n8n server's IP.
 
 ```bash
 # UFW - allow only n8n server
@@ -99,7 +99,7 @@ sudo ufw allow from <n8n-server-ip> to any port 8888
 sudo iptables -A INPUT -p tcp -s <n8n-server-ip> --dport 8888 -j ACCEPT
 ```
 
-**Never expose port 8888 to the entire internet.** Always restrict to your n8n server's IP address.
+> **NEVER expose port 8888 to the entire internet.** Unauthorized access could allow attackers to register malicious servers in your inventory. Always restrict to your n8n server's IP address only.
 
 ### Authentication
 
