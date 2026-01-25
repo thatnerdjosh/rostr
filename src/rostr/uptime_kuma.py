@@ -29,15 +29,37 @@ def load_config() -> Dict[str, Any]:
     return {}
 
 
+def get_db_password_from_env_file() -> Optional[str]:
+    """Try to read DB password from Uptime Kuma .env file."""
+    # Check standard install location
+    env_file = Path.home() / "uptime-kuma" / ".env"
+    if not env_file.exists():
+        return None
+
+    try:
+        content = env_file.read_text()
+        for line in content.splitlines():
+            if line.startswith("UPTIME_KUMA_DB_PASSWORD="):
+                return line.split("=", 1)[1].strip()
+    except Exception:
+        pass
+    return None
+
+
 def get_config():
     """Get configuration with environment variable overrides."""
     config = load_config()
+
+    # Try environment variable first, then .env file
+    db_pass = os.environ.get("ROSTR_UPTIMEKUMA_DB_PASS")
+    if not db_pass:
+        db_pass = get_db_password_from_env_file()
 
     return {
         "ssh_host": os.environ.get("ROSTR_UPTIMEKUMA_SSH_HOST", config.get("ssh_host", "localhost")),
         "docker_cmd": os.environ.get("ROSTR_UPTIMEKUMA_DOCKER_CMD", config.get("docker_cmd", "docker")),
         "db_user": os.environ.get("ROSTR_UPTIMEKUMA_DB_USER", config.get("db_user", "kuma")),
-        "db_pass": os.environ.get("ROSTR_UPTIMEKUMA_DB_PASS"),  # Required from env
+        "db_pass": db_pass,
         "db_name": os.environ.get("ROSTR_UPTIMEKUMA_DB_NAME", config.get("db_name", "uptimekuma")),
         "local_hostname": config.get("local_hostname"),  # Hostname of monitoring server
     }
