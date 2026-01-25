@@ -472,6 +472,31 @@ def save_automation_config(webhook_url: str, n8n_ip: str, this_ip: str,
     save_config(config)
 
 
+def get_uptime_kuma_db_password() -> Optional[str]:
+    """Read Uptime Kuma DB password from its .env file."""
+    config = load_config()
+    install_dir = config.get("monitoring", {}).get("install_dir")
+
+    if not install_dir:
+        # Default location
+        install_dir = str(Path.home() / "uptime-kuma")
+
+    env_file = Path(install_dir) / ".env"
+    if not env_file.exists():
+        return None
+
+    # Parse .env file for UPTIME_KUMA_DB_PASSWORD
+    try:
+        content = env_file.read_text()
+        for line in content.splitlines():
+            if line.startswith("UPTIME_KUMA_DB_PASSWORD="):
+                return line.split("=", 1)[1].strip()
+    except Exception:
+        pass
+
+    return None
+
+
 def setup_registration_service(token: str, allowed_groups: list[str], port: int):
     """Create and install systemd user service for registration API."""
     service_dir = Path.home() / ".config" / "systemd" / "user"
@@ -488,7 +513,11 @@ def setup_registration_service(token: str, allowed_groups: list[str], port: int)
     # Check if Uptime Kuma integration is enabled
     config = load_config()
     uk_enabled = config.get("integrations", {}).get("uptime_kuma", {}).get("enabled", False)
-    uk_db_pass = os.environ.get("ROSTR_UPTIMEKUMA_DB_PASS", "")
+
+    # Try to get password from environment first, then from Uptime Kuma .env file
+    uk_db_pass = os.environ.get("ROSTR_UPTIMEKUMA_DB_PASS")
+    if not uk_db_pass and uk_enabled:
+        uk_db_pass = get_uptime_kuma_db_password()
 
     # Build environment variables
     env_vars = [
@@ -498,10 +527,13 @@ def setup_registration_service(token: str, allowed_groups: list[str], port: int)
         f'Environment="ROSTR_CMD={rostr_cmd}"',
     ]
 
-    # Add Uptime Kuma DB password if integration is enabled
+    # Add Uptime Kuma DB password if integration is enabled and password found
     if uk_enabled and uk_db_pass:
         env_vars.append(f'Environment="ROSTR_UPTIMEKUMA_DB_PASS={uk_db_pass}"')
         console.print("[dim]Uptime Kuma integration detected - monitors will be auto-created[/dim]")
+    elif uk_enabled:
+        console.print("[yellow]! Uptime Kuma enabled but DB password not found[/yellow]")
+        console.print("[dim]  Monitors won't be auto-created. Set ROSTR_UPTIMEKUMA_DB_PASS if needed.[/dim]")
 
     service_content = f"""[Unit]
 Description=rostr Registration API
