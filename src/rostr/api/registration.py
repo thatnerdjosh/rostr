@@ -13,16 +13,16 @@ Usage:
   flask --app rostr.api.registration run --host=0.0.0.0 --port=8888
 """
 
-import os
-import subprocess
-import re
 import logging
+import os
+import re
+import subprocess
 import sys
 from functools import wraps
 from pathlib import Path
 
 try:
-    from flask import Flask, request, jsonify
+    from flask import Flask, jsonify, request
 except ImportError:
     # Only auto-install when running as main script, not when imported
     if __name__ == "__main__":

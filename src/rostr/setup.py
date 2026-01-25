@@ -181,8 +181,9 @@ def load_config() -> dict:
 
 def save_config(config: dict):
     """Save rostr config."""
-    from rostr.cli import CONFIG_FILE
     import yaml
+
+    from rostr.cli import CONFIG_FILE
     with open(CONFIG_FILE, "w") as f:
         yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
@@ -371,8 +372,6 @@ def monitoring_status():
         console.print("Install with: [bold]rostr setup monitoring[/bold]")
         return
 
-    status = get_monitoring_status()
-
     # Container status
     result = subprocess.run(
         ["docker", "ps", "-a", "--filter", "name=uptime", "--format",
@@ -396,11 +395,11 @@ def monitoring_status():
             capture_output=True, text=True, timeout=5
         )
         if result.returncode == 0:
-            console.print(f"Health endpoint: [green]OK[/green]")
+            console.print("Health endpoint: [green]OK[/green]")
         else:
-            console.print(f"Health endpoint: [red]Not responding[/red]")
+            console.print("Health endpoint: [red]Not responding[/red]")
     except Exception:
-        console.print(f"Health endpoint: [red]Not responding[/red]")
+        console.print("Health endpoint: [red]Not responding[/red]")
 
     # Last backup
     home = Path.home()
@@ -428,7 +427,7 @@ def monitoring_update():
 
     script_path = get_script_path("update-uptime-kuma.sh")
     if not script_path.exists():
-        console.print(f"[red]Error: Update script not found[/red]")
+        console.print("[red]Error: Update script not found[/red]")
         sys.exit(1)
 
     # Run update script
@@ -456,7 +455,7 @@ def monitoring_uninstall():
 
     script_path = get_script_path("uninstall-uptime-kuma.sh")
     if not script_path.exists():
-        console.print(f"[red]Error: Uninstall script not found[/red]")
+        console.print("[red]Error: Uninstall script not found[/red]")
         sys.exit(1)
 
     # Run uninstall script interactively
@@ -636,19 +635,19 @@ def get_or_create_ssh_key() -> str:
     if pubkey:
         # Check if it's ed25519
         if pubkey.startswith("ssh-ed25519"):
-            console.print(f"[green]✓ Found ed25519 SSH key[/green]")
+            console.print("[green]✓ Found ed25519 SSH key[/green]")
             return pubkey
         else:
-            console.print(f"[yellow]Found SSH key but it's not ed25519[/yellow]")
+            console.print("[yellow]Found SSH key but it's not ed25519[/yellow]")
     else:
         console.print("[yellow]No SSH public key found[/yellow]")
 
     console.print()
     if Confirm.ask("Generate a new ed25519 SSH keypair?", default=True):
         pubkey = generate_ssh_keypair()
-        console.print(f"[green]✓ Generated new ed25519 keypair[/green]")
-        console.print(f"  Private key: ~/.ssh/id_ed25519")
-        console.print(f"  Public key: ~/.ssh/id_ed25519.pub")
+        console.print("[green]✓ Generated new ed25519 keypair[/green]")
+        console.print("  Private key: ~/.ssh/id_ed25519")
+        console.print("  Public key: ~/.ssh/id_ed25519.pub")
         return pubkey
     else:
         # Ask user to provide their key manually
@@ -1166,13 +1165,13 @@ def automation():
     )
 
     workflow_file = save_n8n_workflow(n8n_workflow)
-    console.print(f"[green]✓ Generated n8n workflow:[/green]")
+    console.print("[green]✓ Generated n8n workflow:[/green]")
     console.print(f"    {workflow_file}")
     console.print()
     console.print("[bold]To set up n8n:[/bold]")
     console.print("  1. Import the workflow JSON file into n8n")
     console.print("  2. Create a 'Header Auth' credential named 'rostr Registration Token'")
-    console.print(f"     - Header Name: [cyan]X-Registration-Token[/cyan]")
+    console.print("     - Header Name: [cyan]X-Registration-Token[/cyan]")
     console.print(f"     - Header Value: [cyan]{token}[/cyan]")
     console.print("  3. Link the credential to both Webhook and HTTP Request nodes")
     console.print("  4. Activate the workflow")
@@ -1180,8 +1179,8 @@ def automation():
 
     console.print()
     console.print("[bold]Quick Reference:[/bold]")
-    console.print(f"  Cloud-init templates: [cyan]~/.rostr/generated/cloud-init/[/cyan]")
-    console.print(f"  n8n workflow: [cyan]~/.rostr/generated/n8n/server-registration-workflow.json[/cyan]")
+    console.print("  Cloud-init templates: [cyan]~/.rostr/generated/cloud-init/[/cyan]")
+    console.print("  n8n workflow: [cyan]~/.rostr/generated/n8n/server-registration-workflow.json[/cyan]")
     console.print(f"  Webhook URL: [cyan]{webhook_url}[/cyan]")
     console.print(f"  Groups: [cyan]{', '.join(groups)}[/cyan]")
     console.print(f"  SSH user: [cyan]{cloud_username}[/cyan]")
