@@ -65,7 +65,8 @@ These are applied when adding servers if not explicitly specified.
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `ROSTR_HOME` | Base directory | `~/.rostr` |
+| `ROSTR_HOME` | Base directory | `$XDG_CONFIG_HOME/rostr` or `~/.rostr` |
+| `XDG_CONFIG_HOME` | XDG config directory | `~/.config` |
 | `ROSTR_UPTIMEKUMA_SSH_HOST` | SSH host override | From config |
 | `ROSTR_UPTIMEKUMA_DOCKER_CMD` | Docker command path | `docker` |
 | `ROSTR_UPTIMEKUMA_DB_USER` | Database username | `kuma` |

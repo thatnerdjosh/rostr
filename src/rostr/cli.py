@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -43,12 +44,15 @@ CATPPUCCIN = Theme({
 # Initialize Rich console with theme
 console = Console(theme=CATPPUCCIN)
 
-# Determine base directory from environment or default to ~/.rostr
+# Determine base directory from environment or default
 def get_base_dir() -> Path:
-    """Get base directory from ROSTR_HOME environment variable or default."""
+    """Get base directory from environment or default."""
     env_home = os.environ.get("ROSTR_HOME")
     if env_home:
         return Path(env_home).expanduser()
+    xdg_config = os.environ.get("XDG_CONFIG_HOME")
+    if xdg_config:
+        return Path(xdg_config) / "rostr"
     return Path.home() / ".rostr"
 
 BASE_DIR = get_base_dir()
@@ -517,6 +521,14 @@ def init(ctx):
     """Initialize rostr in the current or default directory."""
     console.print("[primary]Welcome to rostr![/primary]\n")
 
+    # Check for migration from old .rostr location
+    old_base = Path.home() / ".rostr"
+    if old_base.exists() and not BASE_DIR.exists() and os.environ.get("XDG_CONFIG_HOME"):
+        if Confirm.ask(f"Found existing rostr config at {old_base}. Would you like to migrate to the new XDG location {BASE_DIR}?", default=True):
+            shutil.copytree(old_base, BASE_DIR)
+            console.print(f"[success]✓[/success] Migrated from {old_base} to {BASE_DIR}")
+            console.print("You can now remove the old directory if desired.\n")
+
     # Check if already initialized
     if CONFIG_FILE.exists():
         if not Confirm.ask(f"rostr is already initialized at {BASE_DIR}. Reinitialize?", default=False):
@@ -553,7 +565,7 @@ defaults:
         console.print(f"  [success]✓[/success] {DEFAULTS_FILE}")
 
     # Create config file
-    config_content = """# rostr configuration
+    config_content = f"""# rostr configuration
 # See docs/CONFIGURATION.md for all options
 
 defaults:
@@ -585,10 +597,10 @@ integrations:
     enabled: false
 
 paths:
-  inventory: ~/.rostr/inventory
-  generated: ~/.rostr/generated
-  backups: ~/.rostr/backups
-  logs: ~/.rostr/logs
+  inventory: {BASE_DIR}/inventory
+  generated: {BASE_DIR}/generated
+  backups: {BASE_DIR}/backups
+  logs: {BASE_DIR}/logs
 """
     if not CONFIG_FILE.exists():
         with open(CONFIG_FILE, "w") as f:
@@ -669,7 +681,7 @@ paths:
         "1. Edit config.yaml with your settings",
         "2. Add your first server: [cyan]rostr add[/cyan]",
         "3. Generate configs: [cyan]rostr sync[/cyan]",
-        "4. Include in SSH: [dim]echo \"Include ~/.rostr/generated/ssh_config\" >> ~/.ssh/config[/dim]",
+        f"4. Include in SSH: [dim]echo \"Include {BASE_DIR}/generated/ssh_config\" >> ~/.ssh/config[/dim]",
     ])
 
     console.print("\n[primary]Next steps:[/primary]")
