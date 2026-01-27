@@ -738,7 +738,7 @@ power_state:
 def save_cloud_init_templates(webhook_url: str, token: str, groups: list[str],
                                ssh_pubkey: str, username: str) -> list[Path]:
     """Generate and save cloud-init template for each group."""
-    from rostr.cli import GENERATED_DIR
+    from rostr.cli import BASE_DIR, GENERATED_DIR
 
     output_dir = Path(GENERATED_DIR) / "cloud-init"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -881,7 +881,7 @@ return [{{json: {{
 
 def save_n8n_workflow(workflow: dict) -> Path:
     """Save n8n workflow JSON to generated directory."""
-    from rostr.cli import GENERATED_DIR
+    from rostr.cli import BASE_DIR, GENERATED_DIR
 
     output_dir = Path(GENERATED_DIR) / "n8n"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1179,8 +1179,8 @@ def automation():
 
     console.print()
     console.print("[bold]Quick Reference:[/bold]")
-    console.print("  Cloud-init templates: [cyan]~/.rostr/generated/cloud-init/[/cyan]")
-    console.print("  n8n workflow: [cyan]~/.rostr/generated/n8n/server-registration-workflow.json[/cyan]")
+    console.print(f"  Cloud-init templates: [cyan]{BASE_DIR}/generated/cloud-init/[/cyan]")
+    console.print(f"  n8n workflow: [cyan]{BASE_DIR}/generated/n8n/server-registration-workflow.json[/cyan]")
     console.print(f"  Webhook URL: [cyan]{webhook_url}[/cyan]")
     console.print(f"  Groups: [cyan]{', '.join(groups)}[/cyan]")
     console.print(f"  SSH user: [cyan]{cloud_username}[/cyan]")
